@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunpatch Garden — a season of growing</title>
+<style>
+  :root {
+    --cream: #f7f1de;
+    --ink: #2e3d24;
+    --leaf: #5da24a;
+    --leaf-dark: #3f7d33;
+    --soil: #6b4a2f;
+    --gold: #ffcf3f;
+    --card: #fffdf4;
+    --line: #d9cba8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 18px;
+    background: var(--leaf-dark); color: #fff;
+  }
+  header h1 { font-size: 22px; margin: 0; letter-spacing: 0.5px; }
+  header h1 span { color: var(--gold); }
+  .pill {
+    background: rgba(255,255,255,0.16); border-radius: 999px;
+    padding: 5px 12px; font-weight: 600; white-space: nowrap;
+  }
+  #calendar { display: flex; gap: 2px; margin-left: auto; }
+  .cal-day {
+    width: 20px; height: 20px; line-height: 20px; text-align: center;
+    font-size: 11px; border-radius: 4px; color: #fff;
+    background: rgba(255,255,255,0.22);
+  }
+  .cal-day.season-0 { background: #7ec850; }
+  .cal-day.season-1 { background: #e0a92e; }
+  .cal-day.season-2 { background: #d2691e; }
+  .cal-day.season-3 { background: #7ec8f0; }
+  .cal-day.past { opacity: 0.45; }
+  .cal-day.today { outline: 2px solid #fff; font-weight: 800; transform: scale(1.15); }
+  #muteBtn { white-space: nowrap; }
+  main {
+    display: grid; grid-template-columns: 218px 780px 218px;
+    gap: 12px; justify-content: center; padding: 12px;
+  }
+  aside {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px;
+  }
+  aside h2 { font-size: 14px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: 1px; color: var(--leaf-dark); }
+  aside h3 { font-size: 13px; margin: 12px 0 6px; color: var(--soil); }
+  .seed-row { margin-bottom: 8px; }
+  .seed-pick {
+    display: grid; grid-template-columns: 12px 1fr auto; gap: 4px 8px;
+    width: 100%; text-align: left; padding: 8px; border-radius: 8px;
+    border: 2px solid transparent; background: #f2ecd8; cursor: pointer;
+    font: inherit; color: inherit;
+  }
+  .seed-pick:hover { border-color: var(--leaf); }
+  .seed-row.selected .seed-pick { border-color: var(--leaf-dark); background: #e4f0d8; }
+  .seed-dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 3px; }
+  .seed-name { font-weight: 700; }
+  .seed-meta { grid-column: 2; font-size: 12px; color: #6a6a55; }
+  .seed-count { grid-column: 3; grid-row: 1; font-weight: 800; color: var(--leaf-dark); }
+  .buy-btn {
+    margin-top: 4px; width: 100%; padding: 5px; border-radius: 6px;
+    border: 1px solid var(--leaf); background: #fff; color: var(--leaf-dark);
+    font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .buy-btn:hover { background: #e4f0d8; }
+  #harvestList, #logList { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+  #harvestList li, #logList li { padding: 4px 0; border-bottom: 1px dashed var(--line); }
+  #goalFill { height: 10px; background: var(--gold); border-radius: 5px; width: 0%; transition: width 0.4s ease; }
+  #goalTrack { background: #e8dfc2; border-radius: 5px; overflow: hidden; }
+  #goalText, #basketValue, #starCrop { font-size: 13px; }
+  #starCrop { color: #8a5a00; font-weight: 600; }
+  #garden { display: block; border-radius: 12px; border: 1px solid var(--line); background: #8fce7a; }
+  footer {
+    display: flex; align-items: center; gap: 10px; justify-content: center;
+    padding: 0 12px 14px;
+  }
+  .tool-btn, .action-btn {
+    padding: 10px 18px; border-radius: 10px; border: 2px solid var(--leaf-dark);
+    background: #fff; color: var(--leaf-dark); font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .tool-btn:hover, .action-btn:hover { background: #e4f0d8; }
+  .tool-btn.active { background: var(--leaf-dark); color: #fff; }
+  .action-btn.primary { background: var(--gold); border-color: #c89a12; color: #4a3400; }
+  .action-btn.primary:hover { background: #ffd95e; }
+  button:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
+  .hint { font-size: 13px; color: #6a6a55; }
+  .overlay {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(30,45,25,0.55); z-index: 10;
+  }
+  .overlay.hidden { display: none; }
+  .panel {
+    background: var(--card); border-radius: 16px; padding: 28px 32px; max-width: 520px;
+    text-align: center; border: 3px solid var(--leaf-dark);
+  }
+  .panel h2 { margin: 0 0 10px; font-size: 30px; color: var(--leaf-dark); }
+  .panel p { margin: 8px 0; }
+  .panel .big { font-size: 44px; margin: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    #goalFill { transition: none; }
+    .cal-day.today { transform: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sunpatch <span>Garden</span></h1>
+  <span class="pill" id="coins">60 coins</span>
+  <span class="pill" id="dayLabel">Day 1 of 20 · Spring</span>
+  <span class="pill" id="weatherChip">Sunny today</span>
+  <div id="calendar" aria-label="Season calendar"></div>
+  <button class="action-btn" id="muteBtn" type="button">Sound: on</button>
+</header>
+<main>
+  <aside aria-label="Seed pouch">
+    <h2>Seed Pouch</h2>
+    <p class="hint">Click a seed to plant it. Keys 1–4 pick seeds.</p>
+    <div id="seedList"></div>
+    <h3>Tools</h3>
+    <p class="hint">Q plant · W water · E harvest · N end day</p>
+    <div style="display:grid;gap:6px">
+      <button class="tool-btn" data-tool="plant" type="button">Plant seed</button>
+      <button class="tool-btn" data-tool="water" type="button">Watering can</button>
+      <button class="tool-btn" data-tool="harvest" type="button">Harvest</button>
+    </div>
+  </aside>
+  <div>
+    <canvas id="garden" width="780" height="560" aria-label="Garden beds"></canvas>
+  </div>
+  <aside aria-label="Harvest basket and goal">
+    <h2>Harvest Basket</h2>
+    <ul id="harvestList"></ul>
+    <p id="basketValue"></p>
+    <h3>Goal</h3>
+    <div id="goalTrack"><div id="goalFill"></div></div>
+    <p id="goalText"></p>
+    <p id="starCrop"></p>
+    <h3>Garden Log</h3>
+    <ul id="logList"></ul>
+  </aside>
+</main>
+<footer>
+  <button class="action-btn primary" id="endDayBtn" type="button">End Day (N)</button>
+  <span class="hint">Water carries between days. Plant different crops side by side and they grow faster. Watch for aphids — click them off for a bounty.</span>
+</footer>
+<div class="overlay" id="titleOverlay">
+  <div class="panel">
+    <p class="big">Sunpatch Garden</p>
+    <h2>A season of growing</h2>
+    <p>Twenty days, four seasons, one small garden. Plant seeds, keep the soil wet, chase each season's star crop, and earn <strong>500 coins</strong> before winter ends.</p>
+    <p>Rain waters for free. Heatwaves dry the beds. Aphids pay a bounty if you squash them. Neighbours that differ grow faster.</p>
+    <button class="action-btn primary" id="playBtn" type="button">Start Planting</button>
+    <p class="hint">Mouse to click beds · Arrow keys to walk · Space to water · M to mute</p>
+  </div>
+</div>
+<div class="overlay hidden" id="endOverlay">
+  <div class="panel">
+    <h2 id="endTitle">The Year Is Done</h2>
+    <p id="endText"></p>
+    <p id="endScore"></p>
+    <button class="action-btn primary" id="againBtn" type="button">Plant a New Year</button>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
